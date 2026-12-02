@@ -1,7 +1,8 @@
 {% extends "vagas/base.html" %}
-{% block titulo %}{{ vaga.titulo }} | DevElas{% endblock %}
-{% block conteudo %}
 
+{% block titulo %}{{ vaga.titulo }} | DevElas{% endblock %}
+
+{% block conteudo %}
   <div class="container py-5">
     <a class="btn btn-borda btn-sm mb-4" href="{% url 'mural' %}">
       ← Voltar para o mural
@@ -34,7 +35,7 @@
                style="width: {{ vaga.compatibilidade }}%"></div>
         </div>
         <p>
-          {% for skill in vaga.skills %}
+          {% for skill in vaga.lista_de_skills %}
             {% if skill in vaga.faltam %}
               <span class="badge rounded-pill text-bg-light border">{{ skill }}</span>
             {% else %}
@@ -67,4 +68,3 @@
     </div>
   </div>
 {% endblock %}
-
