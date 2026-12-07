@@ -1,7 +1,7 @@
 from datetime import date
 from django.shortcuts import get_object_or_404, render
 from vagas.dados import MINHAS_SKILLS
-from vagas.models import Empresa, Vaga
+from vagas.models import Area, Empresa, Vaga
 from vagas.regras import compatibilidade, skills_que_faltam
 
 def preparar(vaga):
@@ -12,21 +12,44 @@ def preparar(vaga):
     return vaga
 
 def home(request):
-    total = Vaga.objects.filter(prazo__gte=date.today()).count()
-    return render(request, "vagas/home.html", {"total": total})
+    abertas = Vaga.objects.filter(prazo__gte=date.today())
+
+    destaques = []
+    for vaga in abertas[:3]:
+        destaques.append(preparar(vaga))
+
+    contexto = {
+        "total": abertas.count(),
+        "destaques": destaques,
+    }
+    return render(request, "vagas/home.html", contexto)
 
 def mural(request):
+    area = request.GET.get("area", "")
+    nivel = request.GET.get("nivel", "")
     modalidade = request.GET.get("modalidade", "")
-    vagas = Vaga.objects.all()
+
+    vagas = Vaga.objects.filter(prazo__gte=date.today())
+    if area:
+        vagas = vagas.filter(area__nome=area)
+    if nivel:
+        vagas = vagas.filter(nivel=nivel)
     if modalidade:
         vagas = vagas.filter(modalidade=modalidade)
+
     lista = []
     for vaga in vagas:
         lista.append(preparar(vaga))
     contexto = {
         "vagas": lista,
         "total": len(lista),
+        "filtrando": area or nivel or modalidade,
+        "area": area,
+        "nivel": nivel,
         "modalidade": modalidade,
+        "areas": Area.objects.all(),
+        "niveis": Vaga.NIVEIS,
+        "modalidades": Vaga.MODALIDADES,
     }
     return render(request, "vagas/mural.html", contexto)
 
@@ -43,3 +66,4 @@ def sobre(request):
 
 def contato(request):
     return render(request, "vagas/contato.html")
+
