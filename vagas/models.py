@@ -1,16 +1,21 @@
 from datetime import date
+
 from django.db import models
+
 
 class Area(models.Model):
     """Uma área de atuação, como Back-end, Dados ou UX."""
+
     nome = models.CharField(max_length=60)
 
     class Meta:
         verbose_name = "área"
         verbose_name_plural = "áreas"
         ordering = ["nome"]
+
     def __str__(self):
         return self.nome
+
 
 class Empresa(models.Model):
     """Uma empresa parceira, que anuncia vagas na DevElas."""
@@ -20,8 +25,10 @@ class Empresa(models.Model):
 
     class Meta:
         ordering = ["nome"]
+
     def __str__(self):
         return self.nome
+
 
 class Vaga(models.Model):
     """Uma vaga do mural: cada objeto desta classe vira uma linha no banco."""
@@ -49,8 +56,10 @@ class Vaga(models.Model):
 
     class Meta:
         ordering = ["prazo"]
+
     def __str__(self):
         return f"{self.titulo} ({self.empresa})"
+
     def lista_de_skills(self):
         """Devolve as skills como lista: "Python, Git" vira ["Python", "Git"]."""
         lista = []
@@ -58,6 +67,35 @@ class Vaga(models.Model):
             if skill.strip():
                 lista.append(skill.strip())
         return lista
+
     def esta_aberta(self):
         """Devolve True se a vaga ainda aceita candidaturas."""
         return self.prazo >= date.today()
+
+
+class Mentora(models.Model):
+    """Uma mentora do Coletivo, que ajuda quem está começando na área."""
+
+    nome = models.CharField(max_length=100)
+    area = models.ForeignKey(Area, verbose_name="área", on_delete=models.PROTECT)
+    cargo = models.CharField(max_length=100)
+    empresa = models.CharField(max_length=100, blank=True)
+    anos_de_experiencia = models.PositiveIntegerField("anos de experiência")
+    bio = models.TextField()
+    linkedin = models.URLField("LinkedIn", blank=True)
+    disponivel = models.BooleanField("disponível para mentorar", default=True)
+
+    class Meta:
+        ordering = ["nome"]
+
+    def __str__(self):
+        return self.nome
+
+    def selo(self):
+        """Devolve um selo de acordo com os anos de experiência."""
+        if self.anos_de_experiencia >= 10:
+            return "Veterana"
+        elif self.anos_de_experiencia >= 5:
+            return "Experiente"
+        else:
+            return "Em ascensão"
