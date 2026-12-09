@@ -1,7 +1,5 @@
 from datetime import date
-
 from django.db import models
-
 
 class Area(models.Model):
     """Uma área de atuação, como Back-end, Dados ou UX."""
@@ -84,12 +82,20 @@ class Mentora(models.Model):
     bio = models.TextField()
     linkedin = models.URLField("LinkedIn", blank=True)
     disponivel = models.BooleanField("disponível para mentorar", default=True)
+    publicada = models.BooleanField("publicada no site", default=False)
 
     class Meta:
         ordering = ["nome"]
 
     def __str__(self):
         return self.nome
+
+    def iniciais(self):
+        """Devolve as iniciais do nome, como "BN" para Beatriz Nogueira."""
+        partes = self.nome.split()
+        if len(partes) == 1:
+            return partes[0][0].upper()
+        return (partes[0][0] + partes[-1][0]).upper()
 
     def selo(self):
         """Devolve um selo de acordo com os anos de experiência."""
