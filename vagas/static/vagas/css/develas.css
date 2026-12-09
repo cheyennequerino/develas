@@ -64,7 +64,7 @@
   width: 3.2rem;
   height: 3.2rem;
   border-radius: 60%;
-  background-color: var(--cor-destaque);
+  background-color:  var(--cor-destaque);
   color: #f8f8f8;
   font-weight: 700;
   display: flex;
